@@ -7,7 +7,12 @@ Build a demonstrable AI routing, RAG, evaluation, and cost-intelligence platform
 Use a modular FastAPI application, Python 3.11+, Pydantic, SQLAlchemy, Alembic, pytest and uv; React, TypeScript, Vite, Tailwind, TanStack Query and Recharts. Keep API/auth, providers, routing, evaluation, RAG, analytics, persistence, jobs, observability, frontend and infrastructure boundaries clear. Start with SQLite/local files/Chroma; use replaceable adapters for Azure SQL, Cosmos event records, Blob and AI Search. Evaluation must run without the UI.
 
 ## Coding and verification
-Inspect relevant code/docs, state objective and acceptance criteria, implement the smallest complete slice, verify, document, explain. Use typed Python and strict TypeScript; validate API boundaries. Keep database access out of business logic. Use environment configuration, bounded retries/timeouts and structured logs with correlation IDs.
+Inspect relevant code/docs, state objective and acceptance criteria, guide the user through the smallest complete slice, verify evidence, document, explain. Use typed Python and strict TypeScript; validate API boundaries. Keep database access out of business logic. Use environment configuration, bounded retries/timeouts and structured logs with correlation IDs.
+
+## Follow-along mode (user preference)
+The user implements RouteWise; Codex teaches and reviews. Requests such as "implement Day 2", "let's build", or "fix this" mean provide a step-by-step follow-along with exact file paths, code, PowerShell commands, short explanations and verification checkpoints. Do not write/edit application code, tests, dependency manifests or lockfiles, install packages, run mutating setup commands, or delegate implementation. Inspect files read-only as needed. Show fixes for the user to apply.
+Only make implementation edits when the user explicitly asks Codex to edit the files itself for that task. Do not interpret a general implementation request as overriding this preference.
+Explicitly requested instruction/skill edits and the previously authorized private learning-log maintenance remain allowed. Treat supplied code as proposed until the user applies it; do not mark roadmap tasks complete from examples or a rolled-back implementation. Use manageable stages and distinguish a checkpoint from completion of the whole day.
 Test routing and Decimal cost arithmetic, evaluation CRUD/scoring, database adapters, retrieval/citations and critical frontend flows. Mock paid calls by default. Run relevant configured lint/type checks and report exact results. Do not mark unverified behavior complete.
 
 ## Security and cost
