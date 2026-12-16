@@ -1,7 +1,7 @@
 # RouteWise project instructions
 
 ## Mission and scope
-Build a demonstrable AI routing, RAG, evaluation, and cost-intelligence platform in 15 development days. The user is an experienced React/.NET developer learning AI engineering and Azure by building. Favor working vertical slices and concise explanations. Initialization is documentation/scaffolding only; wait for the user's instruction to begin Day 1.
+Build a demonstrable AI routing, RAG, evaluation, and cost-intelligence platform, targeting 15 development days. The user is an experienced React/.NET developer learning AI engineering and Azure by building. Day 1 is complete; Day 2 awaits user results. Follow docs/ROADMAP.md as small end-to-end targets, one checkpoint at a time. All Azure concepts in docs/AZURE-LEARNING.md are mandatory hands-on coverage, through application flows or focused labs. Spread cloud work throughout the project and target early deployment; do not silently cut Azure coverage to meet the calendar. Preserve cost approvals and follow-along mode. Extend the schedule or explicitly renegotiate product scope when evidence requires it.
 
 ## Architecture and stack
 Use a modular FastAPI application, Python 3.11+, Pydantic, SQLAlchemy, Alembic, pytest and uv; React, TypeScript, Vite, Tailwind, TanStack Query and Recharts. Keep API/auth, providers, routing, evaluation, RAG, analytics, persistence, jobs, observability, frontend and infrastructure boundaries clear. Start with SQLite/local files/Chroma; use replaceable adapters for Azure SQL, Cosmos event records, Blob and AI Search. Evaluation must run without the UI.

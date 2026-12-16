@@ -8,5 +8,10 @@
 | 2026-12-16 | Git-ignored private daily function log | Preserve personal learning notes without publishing them; fresh clones need the log recreated. |
 | 2026-12-16 | Native agent definitions with reusable instructions | Configure supported file format without changing global Codex settings; client discovery remains unverified. |
 
-Record significant changes with context, alternatives, consequences and verification. Runtime/package versions remain undecided until Day 1 compatibility checks.
+Record significant changes with context, alternatives, consequences and verification.
+
+## 2026-12-16 — Small end-to-end targets with mandatory Azure coverage
+The user authorized revamping the roadmap after Day 2. Preserve the current Day 2 follow-along and wait for user results. Replace the module-first/cloud-late sequence with two separately verifiable targets per development day; aim for deployed health on Day 3 and add capabilities incrementally.
+Every listed Azure concept has a required hands-on target and evidence entry. Comparative labs (for example SQL VM and WebJobs) need not become permanent application dependencies. Reading alone is not verified coverage.
+Tradeoff: earlier integration reveals cloud problems sooner, but approval, subscription access and learning effort can extend the schedule. Day 15 is a target, not a guarantee. Reduce polish before dropping required coverage; explicitly track any deferred product work. User implements; Codex guides and reviews.
 

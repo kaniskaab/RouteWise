@@ -10,3 +10,11 @@
 - Git state: files are uncommitted; no remote configured.
 - Next: wait for instruction to begin Day 1.
 
+## 2026-12-16 — Roadmap revision (planning only)
+- User confirmed Day 1 complete. Day 2 remains in progress; assistant-generated implementation was rolled back and does not count as completed work.
+- Replaced the roadmap with 30 separately checkable targets across 15 planning days, targeting deployed health on Day 3 and integrating cloud learning throughout.
+- Mapped all 25 Azure concept entries to concrete target IDs and required hands-on evidence, including focused comparison labs.
+- Preserved follow-along mode, resource cost approvals and honest blocked/incomplete status. Updated project instructions to match.
+- No application, tests, dependencies, infrastructure or cloud resources changed by this revision.
+- Next: await the user's Day 2 results; review them before starting target 3A.
+
