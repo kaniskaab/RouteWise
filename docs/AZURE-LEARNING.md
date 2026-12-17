@@ -1,6 +1,6 @@
 # Azure learning and evidence ledger
 
-Every concept below is mandatory. The approved plan distributes hands-on targets across the project; it does not authorize any resource creation. No Azure deployment or lab has been verified in this conversation. All entries currently have status **Not started**.
+Every concept below is mandatory. The approved plan distributes hands-on targets across the project; it does not authorize any resource creation. Day 3 infrastructure has been verified; the user reports completing the deployed health walkthrough on 2026-12-17. See the evidence update below. Later-service targets remain Not started.
 
 ## Coverage map
 | Concept | Roadmap targets | Required hands-on evidence |
@@ -50,4 +50,17 @@ No pricing, student-subscription eligibility or regional capacity has been assum
 - [Azure Managed Redis](https://learn.microsoft.com/en-us/azure/redis/overview): validate current service/SKU suitability before target 11B.
 - [WebJobs hosting/runtime support](https://learn.microsoft.com/en-us/azure/app-service/overview-webjobs): verify the selected App Service environment before target 6B.
 These references support planning; recheck current support and pricing when performing the exercises.
+
+## 2026-12-17 - Day 3 hands-on evidence
+
+| Concept | Actual use and purpose | Alternative/tradeoff | Evidence and remaining work |
+| --- | --- | --- | --- |
+| App Service | Linux F1/Python 3.12 hosts FastAPI; ZIP remote build installs dependencies | A VM requires more server operations | Deployment independently checked; working health flow user-confirmed. Slots remain Day 14. |
+| Static Web Apps | Free-tier React hosting with Azure API URL embedded at build time | Serving assets from the API combines release lifecycles | Hosted UI user-confirmed; exact CORS origin configured. No integrated Functions API. |
+| Application Insights | Production OpenTelemetry captures requests | Plain server logs provide less tracing context | Resource/code inspected; walkthrough completion user-reported. Preserve a sanitized KQL result for independent evidence. Failure/alert exercise remains Day 4. |
+| Log Analytics / Azure Monitor | Stores/query telemetry with 30-day retention and 0.1 GB daily cap | Sampling reduces collection before ingestion; cap is not a spending guarantee | Workspace verified; walkthrough includes KQL. No alert rule or actual cost review completed yet. |
+| GitHub Actions | Backend tests and frontend lint/build in CI | Local checks alone do not verify clean-runner builds | Workflow reviewed; latest post-telemetry run not independently inspected. Deployment was manual; automated CD remains pending. |
+| Bicep / Azure CLI | Parameters, provider checks, validation, preview and outputs | Portal-only creation is harder to reproduce | User supplied what-if; Succeeded and five resource identities independently checked. |
+
+Configuration, deployment, monitoring queries and scoped cleanup are maintained step by step in [README](../README.md). Student credit of about INR 5,000 was user-reported before deployment, not a verified current balance. Explicit approval covered these five resources. Actual charges await billing data; keep resources for the demo and obtain separate approval before cleanup. Remaining services in the coverage map have not been exercised by this milestone.
 

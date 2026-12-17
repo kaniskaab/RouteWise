@@ -29,6 +29,7 @@ coverage/
 
 # Local state and generated artifacts
 /data/
+# Reproducible deployment ZIPs and exported requirements belong here, not in Git.
 /artifacts/
 *.db
 *.db-shm

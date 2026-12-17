@@ -1,6 +1,6 @@
 # RouteWise — end-to-end execution roadmap
 
-Revised 2026-12-16 with the user's authorization. Day 1 is complete per user report and earlier checks. Day 2 remains in progress until the user supplies results; rolled-back assistant work is not progress.
+Revised 2026-12-16 with the user's authorization. Day 1 is complete per user report and earlier checks. As of 2026-12-17, Day 2 has 12 passing backend tests and Day 3 deployment is user-reported complete. Infrastructure and packaging were independently checked; actual billing and final release/CI evidence remain follow-ups.
 
 ## How we work
 - The user implements; Codex provides follow-alongs and reviews. This revision changes planning only.
@@ -34,7 +34,7 @@ Next step: Finish the existing Day 2 follow-along.
 
 ## Day 2 — Provider contract — finish current follow-along
 
-Actual progress: In progress — user will report results; the previous assistant implementation was rolled back.
+Actual progress: Verified on 2026-12-17 for the user-written provider slice: 12 backend tests passed, including the corrected factory test. No live provider call verified.
 
 | Target | End-to-end outcome | Implementation steps | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -43,13 +43,13 @@ Actual progress: In progress — user will report results; the previous assistan
 
 Azure concepts: Key Vault and Managed Identity boundaries introduced here; hands-on verification is target 4B.
 
-Blockers/dependencies: Await user implementation and test results; do not reapply rolled-back code.
+Blockers/dependencies: No blocker for offline provider acceptance; live-provider behavior remains unverified.
 
-Next step: Review results, then start 3A on instruction.
+Next step: Preserve the provider interface for Day 4 after deployment.
 
 ## Day 3 — First deployed health flow
 
-Actual progress: Not started
+Actual progress: Completed per user report on 2026-12-17. Five-resource deployment and ZIP/test checks independently verified; hosted website confirmed working by the user. Telemetry completion is user-reported without query output independently reviewed. Actual billing, release commit and latest CI evidence remain follow-ups.
 
 | Target | End-to-end outcome | Implementation steps | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -58,9 +58,9 @@ Actual progress: Not started
 
 Azure concepts: App Service, Static Web Apps, GitHub Actions CI/CD, Bicep, Azure CLI, Application Insights.
 
-Blockers/dependencies: Subscription access, regional availability and cost approval unresolved.
+Blockers/dependencies: Five-resource deployment explicitly approved and deployed using student credits. Actual cost calculation deferred at user request until billing data arrives.
 
-Next step: Use this deployment for subsequent slices; a blocked deployment remains open.
+Next step: User commits the release and confirms latest CI; begin Day 4 only on instruction. Retain the demo and later review actual costs.
 
 ## Day 4 — Sign in and submit one prompt
 

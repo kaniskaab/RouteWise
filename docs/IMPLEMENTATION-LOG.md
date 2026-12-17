@@ -18,3 +18,12 @@
 - No application, tests, dependencies, infrastructure or cloud resources changed by this revision.
 - Next: await the user's Day 2 results; review them before starting target 3A.
 
+## 2026-12-17 - User-built provider layer and first cloud deployment
+- User implemented providers/factory through follow-alongs; corrected factory test indentation. Pre-publication verification: 12 tests passed with one known Starlette warning.
+- User prepared Bicep and explicitly approved five resources. Independently observed routewise-day3 Succeeded and the expected resource inventory.
+- User added production telemetry and built an API ZIP. Independently checked archive integrity, exact source/requirements equality and exclusion of unexpected entries.
+- User reports completing deployment steps and confirms the hosted website works. Browser/telemetry completion is user-reported, not independently rechecked in this documentation update.
+- Rewrote README with the full Azure walkthrough; updated deployment, roadmap, Azure learning, cost status and private function notes; clarified the existing artifacts ignore rule.
+- Actual billing review deferred by request. No application code/resources modified, costs fabricated or commit created by this documentation update.
+- Next: user commits and checks latest CI; Day 4 starts on instruction.
+
