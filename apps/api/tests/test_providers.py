@@ -166,6 +166,6 @@ def test_factory_defaults_to_mock() -> None:
 
             return await provider.complete(make_request())
 
-        result = asyncio.run(run())
+    result = asyncio.run(run())
 
-        assert result.provider == "mock"
+    assert result.provider == "mock"
