@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getHealth } from './api'
+import CompletionPanel from './CompletionPanel'
 
 export default function App() {
   const health = useQuery({
@@ -11,7 +12,7 @@ export default function App() {
   return (
     <main>
       <h1>RouteWise</h1>
-      <p>Day 1: API Connectivity</p>
+      <p>Sign in and submit a prompt</p>
 
       {health.isPending && <p role="status">Checking API...</p>}
 
@@ -33,6 +34,7 @@ export default function App() {
       >
         Check again
       </button>
+      <CompletionPanel/>
     </main>
   )
 }

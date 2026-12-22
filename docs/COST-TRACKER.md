@@ -1,5 +1,19 @@
 # Cost tracker
 
+## Day 4B proposal — 2026-12-21 — approved, deployment pending
+
+Day 4A was reported complete by the user; this proposal covers only the next Managed Identity / Key Vault checkpoint. No cloud mutations were performed for this review.
+
+- Read-only checks: Azure for Students subscription is Enabled; Microsoft.KeyVault is NotRegistered; Central India is listed for vaults. Deployment validation and role-assignment permissions remain to be checked.
+- Proposed scope: register Microsoft.KeyVault; enable system-assigned identity on the existing API; create Standard vault `rw-kv-lv4rubve7ezb4` in `rg-routewise-dev`, Central India, with Azure RBAC, seven-day soft-delete retention and purge protection. Public HTTPS endpoint with authenticated RBAC access; private networking is a later lab.
+- Store only harmless `day4-demo` content. Grant the operator Key Vault Secrets Officer at this vault for setup if needed; grant the API identity Key Vault Secrets User at this dedicated vault after verifying denied access. Remove the lab-created operator grant after setup. No subscription-wide grant.
+- Price checked through Azure Retail Prices API: Key Vault / Standard / Operations / centralindia = USD 0.03 per 10K. At up to 1,000 operations, modeled vault operation cost is USD 0.003. Managed identity has no additional charge. No fixed idle/storage charge for this secrets-only Standard configuration; no HSM, certificate renewal, automated rotation, private endpoint or SKU upgrade proposed. Existing monitoring and any applicable transfer charges remain separate; no guaranteed all-in INR estimate or spending cap.
+- Keep reads manually triggered and bounded, not part of health checks or polling. Acceptance: hosted API obtains a managed-identity token, receives denied access before its role grant, and reads the test secret after RBAC propagation; responses/logs never expose its value.
+- Rollback: disable the new diagnostic flow and remove only lab-created role assignments. Vault removal, only when explicitly requested: `az keyvault delete --name rw-kv-lv4rubve7ezb4 --resource-group rg-routewise-dev`. Purge protection retains deleted data/name for seven days. Do not delete the resource group or disable an identity later shared by other services.
+- Approval: explicitly approved by the user on 2026-12-21 ("all set, I approve"). Applies to the proposed vault, identity and vault-scoped setup/read permissions, with the user implementing and executing the deployment. No deployment is claimed complete. Azure Monitor alert provisioning is a separate checkpoint.
+
+Sources: [Key Vault pricing](https://azure.microsoft.com/en-us/pricing/details/key-vault/), [Retail Prices API](https://prices.azure.com/api/retail/prices), [Managed identity overview](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview), [Key Vault RBAC](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide), [Soft delete](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview).
+
 Initialization created no Azure resources. On 2026-12-17, the user approved and deployed the five-resource Day 3 environment. Student subscription and about INR 5,000 remaining credit were user-reported before deployment. Current balance and actual bills have not been queried; cost calculation is deferred at the user's request until billing data is available.
 
 | Resource/experiment | Status | Region | Price source/date | Expected recurring cost | Actual billed cost | Approval | Cleanup |

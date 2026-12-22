@@ -1,4 +1,5 @@
 from typing import Literal
+from uuid import UUID
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, HttpUrl, SecretStr, model_validator
@@ -11,6 +12,16 @@ class Settings(BaseSettings):
 
     env: Literal["local", "test", "production"] = "local"
     web_origin: str = "http://localhost:5173"
+
+    entra_tenant_id: UUID | None = None
+    entra_api_client_id: UUID | None = None
+    entra_spa_client_id: UUID | None = None
+
+    key_vault_url: HttpUrl | None = None
+    key_vault_secret_name: str = Field(
+        default="day4-demo",
+        min_length=1
+    )
 
     llm_provider: Literal["mock", "compatible"] = "mock"
     llm_base_url: HttpUrl = HttpUrl("https://openrouter.ai/api/v1")
@@ -32,5 +43,24 @@ class Settings(BaseSettings):
 
             if self.llm_base_url.query or self.llm_base_url.fragment:
                 raise ValueError("Base URL cannot contain a query or fragment")
+
+        return self
+    def validate_key_vault(self) -> "Settings":
+        url = self.key_vault_url
+
+        if url is not None:
+            if (
+                url.scheme != "https"
+                or not (url.host or "").endswith(".vault.azure.net")
+                or url.username
+                or url.password
+                or url.query
+                or url.fragment
+                or url.path not in ("", "/")
+                or url.port not in (None, 443)
+            ):
+                raise ValueError(
+                    "Key Vault URL must be an Azure public-cloud vault HTTPS URL"
+                )
 
         return self

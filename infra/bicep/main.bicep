@@ -6,6 +6,15 @@ param location string = 'centralindia'
 @description('Supported Static Web Apps region, selected before deployment.')
 param staticWebLocation string 
 
+@description('Tenant containing the Routewise app registrations.')
+param entraTenantId string
+
+@description('Application client ID of the Routewise API registration.')
+param entraApiClientId string
+
+@description('Application client ID of the RouteWie SPA registration.')
+param entraSpaClientId string
+
 @allowed([
     'F1'
     'B1'
@@ -18,6 +27,25 @@ var suffix = uniqueString(resourceGroup().id)
 var tags = {
     project: 'RouteWise'
     environment: 'learning'
+}
+
+var keyVaultSecretsUserRoleId = subscriptionResourceId(
+    'Microsoft.Authorization/roleDefinitions',
+    '4633458b-17de-408a-b874-0445c86b69e6'
+)
+
+resource apiKeyVaultReader 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+    name: guid(
+        keyVault.id,
+        api.id,
+        keyVaultSecretsUserRoleId
+    )
+    scope: keyVault
+    properties: {
+        roleDefinitionId: keyVaultSecretsUserRoleId
+        principalId: api.identity.principalId
+        principalType: 'ServicePrincipal'
+    }
 }
 
 resource frontend 'Microsoft.Web/staticSites@2024-11-01' = {
@@ -72,11 +100,37 @@ resource insights 'Microsoft.Insights/components@2020-02-02' = {
     }
 }
 
+resource keyVault 'Microsoft.KeyVault/vaults@2024-11-01' = {
+    name: 'rw-kv-${suffix}'
+    location: location
+    tags: tags
+    properties: {
+        tenantId: subscription().tenantId
+        sku: {
+            family: 'A'
+            name: 'standard'
+        }
+        enableRbacAuthorization: true
+        accessPolicies: []
+        enableSoftDelete: true
+        softDeleteRetentionInDays: 7
+        enablePurgeProtection: true
+        publicNetworkAccess: 'Enabled'
+        networkAcls: {
+            bypass: 'None'
+            defaultAction: 'Allow'
+        }
+    }
+}
+
 resource api 'Microsoft.Web/sites@2024-11-01' = {
     name: 'routewise-api-${suffix}'
     location: location
     tags: tags
     kind: 'app,linux'
+    identity: {
+        type: 'SystemAssigned'
+    }
     properties: {
         serverFarmId: plan.id
         httpsOnly: true
@@ -107,6 +161,26 @@ resource api 'Microsoft.Web/sites@2024-11-01' = {
                     name: 'ROUTEWISE_LLM_PROVIDER'
                     value: 'mock'
                 }
+                {
+                    name: 'ROUTEWISE_ENTRA_TENANT_ID'
+                    value: entraTenantId
+                }
+                {
+                    name: 'ROUTEWISE_ENTRA_API_CLIENT_ID'
+                    value: entraApiClientId
+                }
+                {
+                    name: 'ROUTEWISE_ENTRA_SPA_CLIENT_ID'
+                    value: entraSpaClientId
+                }
+                {
+                    name: 'ROUTEWISE_KEY_VAULT_URL'
+                    value: keyVault.properties.vaultUri
+                }
+                {
+                    name: 'ROUTEWISE_KEY_VAULT_SECRET_NAME'
+                    value: 'day4-demo'
+                }
             ]
         }
     }
@@ -118,3 +192,7 @@ output apiName string = api.name
 output frontendName string = frontend.name
 output insightsName string = insights.name
 output workspaceName string = workspace.name
+output keyVaultName string = keyVault.name
+output keyVaultId string = keyVault.id
+output keyVaultUrl string = keyVault.properties.vaultUri
+output apiPrincipalId string = api.identity.principalId

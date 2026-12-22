@@ -42,6 +42,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from routewise.config import Settings
+from routewise.api.completions import build_completion_router
+from routewise.api.diagnostics import build_diagnostics_router
+
+
 
 @lru_cache(maxsize=1)
 def configure_telemetry() -> None:
@@ -76,8 +80,8 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.web_origin],
-        allow_methods=["GET"],
-        allow_headers=[], 
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type"], 
     )
 
     @app.get("/health", response_model=HealthResponse)
@@ -87,4 +91,6 @@ def create_app(
             environment=settings.env
         )
 
+    app.include_router(build_completion_router(settings))
+    app.include_router(build_diagnostics_router(settings))
     return app
