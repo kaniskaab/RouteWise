@@ -1,5 +1,15 @@
 # Implementation history
 
+## 2026-12-22 — Day 4 authentication and vault checkpoint wrap-up
+
+- User implemented and confirmed hosted Entra/MSAL sign-in, protected mock completion, sign-out and unauthorized rejection.
+- Approved Key Vault/identity scope on 2026-12-21; user deployed the vault, created the harmless secret, and exercised denied access before the API role grant and success afterward. Anonymous diagnostic rejection and existing completion flow confirmed as working as required.
+- Added shared authentication dependency, bounded async ManagedIdentityCredential/SecretClient reader, protected diagnostic route, manual React mutation/button and offline tests. All application changes were user-written.
+- Corrected follow-along errors: module placement, missing fixture decorator, function-vs-string monkeypatch, detail keyword, class/function indentation and spelling; Bicep resource-name input corrected from runtime principal ID to api.id.
+- Independent wrap-up verification: 35 backend tests passed, one existing Starlette deprecation warning, with bytecode and pytest cache writes disabled. Hosted results remain user-reported. Frontend/remote CI and billing were not rechecked.
+- Updated README runbook, roadmap, deployment/evidence ledger, cost status, decisions and private function-learning notes. No application code/cloud mutation or commit performed during documentation wrap-up.
+- Day 4 remains incomplete only for the planned Azure Monitor controlled-error/alert exercise. Prepare its cost review next; do not silently skip it before Day 5.
+
 ## 2026-12-16 — Initialization
 - Inspected the empty D:/RouteWise workspace and user initialization requirements.
 - Created project rules, product/architecture/evaluation/deployment documentation, a 15-day plan, ten skills, seven specialist definitions, environment example and monorepo placeholder directories.

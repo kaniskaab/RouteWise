@@ -1,5 +1,17 @@
 # Azure learning and evidence ledger
 
+## 2026-12-22 — Day 4 evidence update
+
+| Concept | Actual application / learning | Evidence and remaining work |
+| --- | --- | --- |
+| Entra ID | Single-tenant SPA/API registrations, delegated scope, MSAL token acquisition and independent API signature/claim validation | Hosted sign-in/completion and rejection user-confirmed. Contrast user identity with workload identity; client IDs are not secrets. |
+| Managed Identity | API system-assigned identity uses ManagedIdentityCredential to access the vault without embedded Azure credentials | Denied before RBAC and successful read after grant user-confirmed. Identity alone does not grant permission. User-assigned identity would have an independent lifecycle; local Azure CLI identity is not this app identity. |
+| Key Vault | Standard dedicated vault, harmless secret, temporary operator Secrets Officer grant and API Secrets User role at vault scope | User confirmed the instructed flow works. Reader returns status only. Public endpoint plus RBAC used; private networking remains a later lab. Recovery retention is seven days with purge protection. |
+| Bicep / RBAC | Reproducible identity/vault/role definitions; deployment-known api.id names assignment, runtime principalId identifies recipient | Final source inspected. Permission-only change enabled the same deployed read. Current template grants the role immediately on fresh deployment. |
+| Azure Monitor | Existing Application Insights/Log Analytics receives API telemetry | Alert creation, controlled failure and fired notification remain outstanding; the service is not fully covered for 4B. |
+
+35 offline backend tests independently passed on this date, with one existing warning. Cloud behavior is user-confirmed, not independently rerun in this update. Steps, alternatives, access boundaries and cleanup are recorded in README Day 4 and COST-TRACKER. No real provider credential/model call was used. All other mandatory coverage remains on the roadmap.
+
 Every concept below is mandatory. The approved plan distributes hands-on targets across the project; it does not authorize any resource creation. Day 3 infrastructure has been verified; the user reports completing the deployed health walkthrough on 2026-12-17. See the evidence update below. Later-service targets remain Not started.
 
 ## Coverage map

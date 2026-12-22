@@ -64,7 +64,7 @@ Next step: User commits the release and confirms latest CI; begin Day 4 only on 
 
 ## Day 4 — Sign in and submit one prompt
 
-Actual progress: Not started
+Actual progress (2026-12-22): In progress. 4A is complete per user confirmation. The 4B Managed Identity / Key Vault denied-then-allowed flow and anonymous rejection are user-confirmed. Backend tests independently rerun: 35 passed, one warning. The Azure Monitor controlled-error/alert exercise is still outstanding; Day 4 is not yet complete.
 
 | Target | End-to-end outcome | Implementation steps | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -73,9 +73,9 @@ Actual progress: Not started
 
 Azure concepts: Microsoft Entra ID, Managed Identity, Key Vault, Azure Monitor; extend Application Insights.
 
-Blockers/dependencies: Requires deployed health and approved identity/vault resources.
+Blockers/dependencies: Identity/vault scope approved on 2026-12-21 and reported working. Alert resources still need a concrete cost review and approval. Hosted evidence is user-reported; latest remote CI and actual billing remain follow-ups.
 
-Next step: Keep mock default; move to persistent evaluation questions.
+Next step: Configure and trigger the approved Azure Monitor alert, record evidence, then move to Day 5 persistent evaluation questions. Keep the mock provider default.
 
 ## Day 5 — Save and manage evaluation questions
 

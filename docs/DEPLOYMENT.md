@@ -1,5 +1,17 @@
 # Deployment status and evidence
 
+## Current checkpoint — 2026-12-22
+
+- Day 4A hosted Entra sign-in, protected mock completion and unauthorized rejection: user-confirmed complete.
+- Day 4B Standard Key Vault `rw-kv-lv4rubve7ezb4`, system-assigned API identity and vault-scoped Secrets User role: user-confirmed working. Denied read before role grant, successful read afterward, and anonymous diagnostic HTTP 401 were confirmed as working as required.
+- Backend verification rerun for documentation: 35 passed, one Starlette warning. No hosted request, Azure provisioning state, frontend build or latest GitHub CI result independently rechecked in this wrap-up.
+- Deployments used in the guide: `routewise-day4-auth`, `routewise-day4-vault`, `routewise-day4-vault-reader`. The final template includes the reader role; it no longer reproduces an initial denied state on a new deployment.
+- Runtime settings include Entra IDs, vault URL and test secret name. Browser configuration contains only public IDs/API URL. MSAL callback bridge is bundled in `redirect.html`.
+- Walkthrough: [README Day 4](../README.md#day-4-walkthrough-authentication-and-key-vault).
+- Remaining Day 4 acceptance: cost-reviewed Azure Monitor alert, controlled failure, fired alert/notification evidence. No alert deployment is claimed complete. Actual costs and release/CI evidence remain pending.
+
+The dated Day 3 section below is historical; its five-resource and unauthenticated-health description is not the current application state.
+
 ## Current release — 2026-12-17
 - Resource group: rg-routewise-dev.
 - Infrastructure deployment: routewise-day3; independently observed Succeeded with five expected resources.

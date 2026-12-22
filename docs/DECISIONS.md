@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-22 — Identity boundaries and diagnostic scope
+
+Use single-tenant Entra delegated access for browser users; independently validate tokens in FastAPI. Use system-assigned Managed Identity for the API's Azure access. This separates user authorization from workload permission without client secrets. Restrict the workload to Secrets User at the dedicated vault; use only a temporary operator setup grant.
+
+Keep completion HTTP calls on MockProvider. The protected vault diagnostic performs one manually requested, bounded async read and returns a status only; its upstream denial maps to 503, distinct from caller authentication failures. It is a learning diagnostic, not a health probe or general secret-reading API. Offline tests replace Azure clients; the hosted denial/success check supplies integration evidence.
+
+Persist the API reader role in Bicep using deployment-known resource IDs for its name and runtime principalId for its recipient. The final template grants access on first deployment; do not claim a new denied-access test without staging the role grant separately. Alerts remain a separate, cost-reviewed Day 4 exit requirement.
+
 | Date | Decision | Rationale and tradeoff |
 | --- | --- | --- |
 | 2026-12-16 | Modular monorepo with FastAPI and React | Fast end-to-end slices with explicit boundaries; deploy modules together until separation is justified. |

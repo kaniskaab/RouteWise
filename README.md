@@ -2,9 +2,9 @@
 
 AI model routing, RAG, evaluation and cost intelligence, built through guided end-to-end exercises.
 
-**Current milestone (2026-12-17):** the user reports completing the Day 3 deployment walkthrough and confirms the hosted website works. Azure infrastructure deployment and all five resource identities were independently checked earlier; 12 backend tests passed before API publication. Browser/telemetry completion is user-reported, not independently rechecked in this documentation update. Actual Azure charges are pending delayed billing data; they are not assumed to be zero.
+**Current milestone (2026-12-22):** Day 4A authentication and the Day 4B Managed Identity / Key Vault flow are complete per user confirmation. The hosted checks included denied vault access before the role grant, successful access afterward, and anonymous API rejection. Backend verification on this date: **35 tests passed**, with one existing Starlette deprecation warning. Hosted results are user-reported; no independent cloud recheck was performed for this documentation update. **Day 4 remains in progress: the Azure Monitor alert exercise is outstanding.** Actual charges and latest remote CI evidence remain follow-ups.
 
-Implemented: health UI/API, validated configuration, mock and compatible provider services with offline tests, Azure hosting and production telemetry configuration. The current HTTP application exposes health and generated API docs; provider services are not yet exposed as a completion endpoint. Authentication, evaluation UI, routing strategies, RAG and automated deployment remain future work. CI runs automatically; this release was deployed manually with CLI commands.
+Implemented: public health, Entra/MSAL sign-in, protected mock completions, a protected Key Vault diagnostic, Managed Identity and vault-scoped RBAC, provider adapters with offline tests, Azure hosting and production telemetry. Evaluation UI, routing strategies, RAG, alerts and automated deployment remain future work. CI is configured; publication is manual. The HTTP completion endpoint deliberately uses MockProvider; the compatible adapter is not exposed for paid calls.
 
 ## Start locally
 
@@ -13,6 +13,9 @@ Use PowerShell. Python 3.12 is selected by apps/api/.python-version; Node 26 is 
 ~~~powershell
 cd D:\RouteWise\apps\api
 uv sync --locked
+$env:ROUTEWISE_ENTRA_TENANT_ID = "YOUR-TENANT-ID"
+$env:ROUTEWISE_ENTRA_API_CLIENT_ID = "YOUR-API-CLIENT-ID"
+$env:ROUTEWISE_ENTRA_SPA_CLIENT_ID = "YOUR-SPA-CLIENT-ID"
 uv run uvicorn routewise.main:create_app --factory --app-dir src --reload --host localhost --port 8000
 ~~~
 
@@ -27,6 +30,17 @@ npm.cmd run dev -- --host localhost --port 5173 --strictPort
 
 Open http://localhost:5173 and http://localhost:8000/docs. Frontend .env is loaded by Vite; the backend currently reads environment variables directly, not an automatic .env file. Never put secrets in VITE_* variables.
 
+Before starting Vite, set these in `apps/web/.env.local` (Git-ignored):
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:8000
+VITE_ENTRA_TENANT_ID=YOUR-TENANT-ID
+VITE_ENTRA_API_CLIENT_ID=YOUR-API-CLIENT-ID
+VITE_ENTRA_SPA_CLIENT_ID=YOUR-SPA-CLIENT-ID
+```
+
+Register `http://localhost:5173/redirect.html` as a SPA redirect URI and restart Vite after environment changes. Managed Identity secret reads run on App Service; local tests simulate Azure. A locally running diagnostic with no vault URL returns `503/not_configured`.
+
 Run checks:
 
 ~~~powershell
@@ -37,7 +51,7 @@ npm.cmd run lint
 npm.cmd run build
 ~~~
 
-Known warning: Starlette reports deprecation of its HTTPX-backed TestClient. This did not fail the 12-test run.
+Known warning: Starlette reports deprecation of its HTTPX-backed TestClient. This did not fail the latest 35-test run.
 
 ## Repository layout
 
@@ -64,6 +78,9 @@ Resource group: **rg-routewise-dev**. The user approved these five resources usi
 | Static Web App | routewise-web-lv4rubve7ezb4 | East Asia / Free | Hosts built React assets |
 | Log Analytics | routewise-logs-lv4rubve7ezb4 | Central India / PerGB2018 | Stores monitoring data; 30-day retention, requested 0.1 GB daily ingestion cap |
 | Application Insights | routewise-insights-lv4rubve7ezb4 | Central India / workspace-backed | Request traces and application diagnostics |
+| Key Vault | rw-kv-lv4rubve7ezb4 | Central India / Standard | Harmless test secret; API reads through Managed Identity and vault-scoped Secrets User role |
+
+The Key Vault and identity/role changes were separately approved on 2026-12-21. They were reported working on 2026-12-22. The API uses a system-assigned identity; no separate user-assigned identity resource was created.
 
 - [Hosted frontend](https://gentle-beach-075ada800.6.azurestaticapps.net)
 - [API health](https://routewise-api-lv4rubve7ezb4.azurewebsites.net/health)
@@ -71,6 +88,8 @@ Resource group: **rg-routewise-dev**. The user approved these five resources usi
 These URLs describe the current deployment and may stop working after cleanup. Resource names use uniqueString(resourceGroup().id); a different group/subscription generates different names. The monitoring cap is not a guaranteed financial limit. Actual costs will be reviewed later in [COST-TRACKER](docs/COST-TRACKER.md).
 
 ## Day 3 deployment walkthrough
+
+Historical baseline: Day 3 created five resources. The current Bicep also includes Day 4 identity, Key Vault, role assignment and required Entra parameters. A fresh deployment of today's template is therefore not the original five-resource preview. Follow the Day 4 configuration below and review the actual what-if.
 
 These steps document the user-executed workflow. Repeat deployment only when intended; inspect what-if and stay within the approved resource scope. Run commands individually, stopping on errors. Keep one PowerShell session so variables survive between steps.
 
@@ -294,6 +313,95 @@ Check the actual F1/Free tiers, 30-day retention and 0.1 GB ingestion cap. Actua
 
 Record the deployment result, browser/telemetry evidence, Git revision and resource inventory in [DEPLOYMENT](docs/DEPLOYMENT.md). Update [ROADMAP](docs/ROADMAP.md), [Azure learning](docs/AZURE-LEARNING.md), [implementation history](docs/IMPLEMENTATION-LOG.md) and the private daily log. Push the intended source/configuration changes and verify the latest CI run.
 
+## Day 4 walkthrough: authentication and Key Vault
+
+Completed below means user-confirmed hosted behavior; local backend tests were independently rerun on 2026-12-22. The alert lab is still pending.
+
+### 1. Register the user-facing applications
+
+Create two single-tenant Entra app registrations in the same tenant:
+
+- **RouteWise API:** request v2 access tokens (`api.requestedAccessTokenVersion = 2`); expose `api://<API_CLIENT_ID>/access_as_user` for delegated access.
+- **RouteWise SPA:** configure the SPA platform with local and hosted root URLs plus `/redirect.html` callbacks. Add the API's delegated `access_as_user` permission. No client secret or implicit grant is needed. Tenant consent policy still applies.
+
+The production callback is `https://gentle-beach-075ada800.6.azurestaticapps.net/redirect.html`. Keep the local callback as well. Do not confuse tenant ID, API client ID, SPA client ID and the later Managed Identity principal ID.
+
+### 2. Connect browser sign-in to API authorization
+
+`apps/web/src/auth.ts` configures MSAL; `main.tsx` initializes it and supplies MsalProvider. `redirect.html` handles the MSAL bridge and is included as a separate Vite build entry. CompletionPanel signs in, acquires an access token for the API scope, and sends it as a bearer token.
+
+`api/auth.py` verifies RS256 signatures using the tenant's signing keys, required claims, expiry, issuer, API audience, tenant, token version, user object ID, scope and calling SPA. `build_require_user()` is shared by completion and diagnostic routes. An ID token is not a substitute for an API access token.
+
+| Endpoint | Access / expected behavior |
+| --- | --- |
+| `GET /health` | Public; returns status and environment |
+| `POST /completions` | Requires valid user token; returns mock output |
+| `POST /diagnostics/key-vault` | Requires valid user token; performs one bounded secret read and returns only a status |
+
+### 3. Configure and publish authentication
+
+Set `entraTenantId`, `entraApiClientId` and `entraSpaClientId` in `infra/bicep/dev.bicepparam`. Bicep maps these to the API's `ROUTEWISE_ENTRA_*` runtime settings. Validate, preview and deploy within the approved scope using the commands below. The authentication deployment was named `routewise-day4-auth`.
+
+```powershell
+Set-Location D:\RouteWise
+az bicep build --file infra/bicep/main.bicep --stdout > $null
+az deployment group validate --resource-group rg-routewise-dev --parameters infra/bicep/dev.bicepparam
+az deployment group what-if --resource-group rg-routewise-dev --parameters infra/bicep/dev.bicepparam
+# Only after inspecting the preview and confirming the approved scope:
+az deployment group create --name routewise-day4-auth --resource-group rg-routewise-dev --parameters infra/bicep/dev.bicepparam --query properties.provisioningState --output tsv
+```
+
+Regenerate requirements and the API ZIP using Day 3 steps 6–7 after every backend/dependency change. For the frontend build, set all four `VITE_*` values shown under local setup, using the Azure API URL and actual registration IDs. Process environment variables override `.env.local`. Run lint/build, verify `Test-Path .\dist\redirect.html` returns True, then use the token-based publication in Day 3 step 9. Clear the temporary `VITE_*` environment variables afterward. Never publish the local API URL or a secret in the browser bundle.
+
+Verify hosted sign-in, mock completion HTTP 200, sign-out, and anonymous completion HTTP 401. The user confirmed this checkpoint.
+
+### 4. Provision the approved vault and API identity
+
+Register the provider before deployment:
+
+```powershell
+az provider register --namespace Microsoft.KeyVault --wait
+az provider show --namespace Microsoft.KeyVault --query registrationState --output tsv
+```
+
+Bicep adds Standard vault `rw-kv-${suffix}` in Central India, RBAC authorization, seven-day soft delete and purge protection. The public HTTPS endpoint requires authenticated RBAC access; private networking remains a later lab. The API gains a system-assigned identity and `ROUTEWISE_KEY_VAULT_URL` / `ROUTEWISE_KEY_VAULT_SECRET_NAME` settings. Neither setting contains the secret value.
+
+The initial vault deployment was `routewise-day4-vault`. It intentionally omitted `apiKeyVaultReader` to allow a denied-access check. **Today's template contains that assignment:** a fresh deployment grants access immediately. To repeat the initial denial lab, omit the assignment before the first deployment in an isolated approved environment. Removing a declaration from an incremental template does not revoke an existing assignment.
+
+### 5. Create the harmless test secret
+
+Read `keyVaultName`, `keyVaultId` and `apiPrincipalId` from deployment outputs. Give the signed-in operator a temporary Key Vault Secrets Officer assignment at this vault only, using `az role assignment create` with a recorded unique assignment name. The API identity is a different principal and receives no permission from this operator grant.
+
+After role propagation, create the test value without printing it:
+
+```powershell
+az keyvault secret set --vault-name rw-kv-lv4rubve7ezb4 --name day4-demo --value "routewise-day4-demo-only" --query "{name:name,enabled:attributes.enabled}" --output json
+```
+
+This value is intentionally non-sensitive; do not use shell literals for real credentials. Remove only the temporary operator assignment by its recorded resource ID using `az role assignment delete --ids <EXACT-TEMPORARY-ASSIGNMENT-ID>`. Do not remove pre-existing or inherited access.
+
+### 6. Deploy and check the secret reader before the API role grant
+
+`services/key_vault.py` uses async ManagedIdentityCredential and SecretClient, a ten-second timeout, no automatic secret-request retries, and context-manager cleanup. The URL and secret name come from validated settings, not request input. Secret values are not returned or explicitly logged.
+
+Run tests and republish both apps with the new dependencies/source. Sign in and click **Check Key Vault** once. Before the API role grant, the user confirmed HTTP 503 with `{"status":"access_denied"}`. This differs from a caller's HTTP 401/403 authentication failure. `not_configured`, `secret_missing` and `unavailable` require separate investigation.
+
+### 7. Grant API read access and repeat the check
+
+The final `apiKeyVaultReader` Bicep resource grants Key Vault Secrets User (`4633458b-17de-408a-b874-0445c86b69e6`) at this dedicated vault. Its deterministic name uses `guid(keyVault.id, api.id, keyVaultSecretsUserRoleId)`; its recipient uses `api.identity.principalId`. A runtime principal ID cannot be used to calculate the resource name during template evaluation.
+
+After reviewing what-if, the user deployed `routewise-day4-vault-reader`. After RBAC propagation, the same button returned HTTP 200 with `{"status":"ok"}`. Anonymous diagnostic requests still returned HTTP 401, and mock completions continued working. No code change was required between denial and success; permission changed.
+
+### 8. Evidence, costs and remaining work
+
+Backend tests: 35 passed on 2026-12-22, one known warning. Hosted authentication and denied/allowed/anonymous checks are user-confirmed. No new cloud query, frontend build or remote CI inspection was performed for this documentation wrap-up.
+
+Actual charges remain unverified; see [COST-TRACKER](docs/COST-TRACKER.md). Keep ZIPs, environment files, deployment tokens and private learning notes out of Git. Approval covered the vault and scoped identity/role changes, not the next alert resources.
+
+**Day 4 exit task:** cost-review the Azure Monitor alert, configure it, trigger a controlled error, verify the fired alert/notification, and record evidence. Then begin Day 5 evaluation-set persistence. The existing 503 diagnostic result alone does not prove that an alert exists or fired.
+
+For vault cleanup only after explicit instruction, use `az keyvault delete --name rw-kv-lv4rubve7ezb4 --resource-group rg-routewise-dev`; purge protection retains deleted data for seven days. Remove the diagnostic flow/its assignments when retiring the lab, and preserve any identity dependencies introduced later. Do not delete the shared resource group to finish this checkpoint.
+
 ## What to commit
 
 Commit source, tests, Bicep/parameter files, documentation, CI workflow, pyproject.toml, uv.lock and package-lock.json. Generated artifacts/api.zip and artifacts/requirements.txt are reproducible outputs and are excluded by /artifacts/. Also keep .env, .venv, node_modules, dist and docs/local out of Git.
@@ -325,5 +433,5 @@ Verify remaining resources and billing afterward. Do not delete the group merely
 
 The user writes application code; Codex supplies follow-alongs and reviews. [AGENTS.md](AGENTS.md) preserves that preference. Invoke workflows such as $feature-implementation or $documentation-and-learning; see [capabilities](docs/CODEX-CAPABILITIES.md).
 
-The [daily learning log](docs/local/DAILY-LEARNING.md) is private and Git-ignored, so its link is available locally but absent from fresh clones until recreated. It records actual symbols, inputs/outputs, errors, exercises and user-reported comfort. Next planned target: Day 4 sign-in and a protected mock-completion flow.
+The [daily learning log](docs/local/DAILY-LEARNING.md) is private and Git-ignored, so its link is available locally but absent from fresh clones until recreated. It records actual symbols, inputs/outputs, errors, exercises and user-reported comfort. Next target: finish the Day 4 Azure Monitor alert exercise before Day 5.
 
