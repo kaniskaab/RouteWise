@@ -1,5 +1,16 @@
 # Deployment status and evidence
 
+## Current release checkpoint — 2026-12-24 — Day 4 complete per user report
+
+- User reports alert email received, normal Key Vault reads restored and the lab rule disabled. Hosted authentication, mock completions and vault authorization checks were already user-confirmed.
+- Reviewed `infra/bicep/alerts.bicep` and `alerts.bicepparam`: separate alert deployment; format-based resource ID substitution; parameter file reads environment variables and retains alertEnabled=false. New files must be included in the user's push.
+- Rule: routewise-day4-vault-alert, Central India, 15-minute evaluation/30-minute lookback, diagnostic 503 count > 0, severity 3, automatic mitigation. Action group: routewise-day4-email, Global, email/common schema. Deployment name in runbook: routewise-day4-alert.
+- Current cloud state/email were not independently queried or inspected. Automatic resolution was not separately confirmed; disabled does not mean resolved. Resources are retained, not deleted.
+- Last backend run: 35 passed with one known warning on 2026-12-22. Latest remote CI, final release revision and actual charges await user evidence.
+- README includes the alert runbook, telemetry scope distinction, restoration and disabled-state verification. Next application target is Day 5 persistence; Azure SQL requires a separate cost-reviewed approval.
+
+The earlier dated sections below retain the state known at those times.
+
 ## Current checkpoint — 2026-12-22
 
 - Day 4A hosted Entra sign-in, protected mock completion and unauthorized rejection: user-confirmed complete.

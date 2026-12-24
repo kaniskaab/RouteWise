@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-24 — Retain the alert lab disabled
+
+Deploy the log alert and email action group through a separate template referencing the existing monitoring resources. Keep alertEnabled=false in its tracked parameter file after the exercise, so redeployment preserves the disabled state. Use environment input for the recipient rather than committing an email address. Public Application Insights resource IDs are inserted into the multiline query using format().
+
+Treat alert condition, user response and rule enabled state as separate facts. Email delivery and disabled/restored behavior are user-reported; do not infer automatic resolution. Day 4 closes with that evidence limitation recorded, while billing/CI checks carry forward. This does not authorize Day 5 Azure SQL provisioning.
+
 ## 2026-12-22 — Identity boundaries and diagnostic scope
 
 Use single-tenant Entra delegated access for browser users; independently validate tokens in FastAPI. Use system-assigned Managed Identity for the API's Azure access. This separates user authorization from workload permission without client secrets. Restrict the workload to Secrets User at the dedicated vault; use only a temporary operator setup grant.

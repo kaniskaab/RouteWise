@@ -64,7 +64,7 @@ Next step: User commits the release and confirms latest CI; begin Day 4 only on 
 
 ## Day 4 — Sign in and submit one prompt
 
-Actual progress (2026-12-22): In progress. 4A is complete per user confirmation. The 4B Managed Identity / Key Vault denied-then-allowed flow and anonymous rejection are user-confirmed. Backend tests independently rerun: 35 passed, one warning. The Azure Monitor controlled-error/alert exercise is still outstanding; Day 4 is not yet complete.
+Actual progress (2026-12-24): Complete per user report. Hosted authentication, protected mock completions and Key Vault denied-then-allowed access were confirmed earlier; the user now reports alert email delivery, restored secret access and a disabled rule. Source confirms alertEnabled=false. Live alert/email evidence was not independently inspected; automatic resolution remains unverified. Last independent backend run on 2026-12-22: 35 passed, one warning.
 
 | Target | End-to-end outcome | Implementation steps | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -73,9 +73,9 @@ Actual progress (2026-12-22): In progress. 4A is complete per user confirmation.
 
 Azure concepts: Microsoft Entra ID, Managed Identity, Key Vault, Azure Monitor; extend Application Insights.
 
-Blockers/dependencies: Identity/vault scope approved on 2026-12-21 and reported working. Alert resources still need a concrete cost review and approval. Hosted evidence is user-reported; latest remote CI and actual billing remain follow-ups.
+Blockers/dependencies: Vault scope approved on 2026-12-21; alert/action-group and controlled-setting-change scope approved on 2026-12-22. Both exercises are user-reported complete. Automatic alert resolution, latest remote CI and actual billing remain evidence follow-ups; no Day 5 database provisioning is authorized yet.
 
-Next step: Configure and trigger the approved Azure Monitor alert, record evidence, then move to Day 5 persistent evaluation questions. Keep the mock provider default.
+Next step: Day 5, create an evaluation question through the protected UI/API and persist it locally, then review Azure SQL costs before cloud provisioning. Keep the mock provider default and the lab alert disabled.
 
 ## Day 5 — Save and manage evaluation questions
 

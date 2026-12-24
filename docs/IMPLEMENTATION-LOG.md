@@ -1,5 +1,13 @@
 # Implementation history
 
+## 2026-12-24 — Day 4 closeout and pre-push documentation
+
+- User reports alert email received, Key Vault secret reads restored and alert disabled; Day 4 closed as user-reported complete. Automatic resolution was not separately confirmed, and no independent cloud/email inspection was performed.
+- Inspected alert Bicep/parameters: corrected format() query substitution and alertEnabled=false. Retained disabled rule/action group, with no cleanup claimed.
+- Updated README with alert deployment, query-scope troubleshooting, controlled failure/restoration, verification and disablement; synchronized current roadmap, deployment, Azure learning, cost and project status. Updated private learning notes while preserving dated history.
+- Application code and infrastructure source were not edited by the assistant. No Azure mutation, commit or push performed. Last backend tests remain the 35-pass run on 2026-12-22; this documentation update does not claim a new app test run.
+- Next: user reviews/pushes the files and checks CI; begin Day 5 local evaluation-question persistence. Cloud SQL needs its own cost proposal and approval.
+
 ## 2026-12-22 — Day 4 authentication and vault checkpoint wrap-up
 
 - User implemented and confirmed hosted Entra/MSAL sign-in, protected mock completion, sign-out and unauthorized rejection.

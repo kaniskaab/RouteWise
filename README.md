@@ -2,9 +2,9 @@
 
 AI model routing, RAG, evaluation and cost intelligence, built through guided end-to-end exercises.
 
-**Current milestone (2026-12-22):** Day 4A authentication and the Day 4B Managed Identity / Key Vault flow are complete per user confirmation. The hosted checks included denied vault access before the role grant, successful access afterward, and anonymous API rejection. Backend verification on this date: **35 tests passed**, with one existing Starlette deprecation warning. Hosted results are user-reported; no independent cloud recheck was performed for this documentation update. **Day 4 remains in progress: the Azure Monitor alert exercise is outstanding.** Actual charges and latest remote CI evidence remain follow-ups.
+**Current milestone (2026-12-24): Day 4 complete per user report.** Hosted authentication, protected mock completions, Managed Identity / Key Vault access and the alert exercise have been completed. The user reports receiving the alert email, restoring successful secret access and disabling the rule; retain `alertEnabled = false` in source. The email and live alert were not independently inspected; automatic alert resolution remains unverified. Last backend verification on 2026-12-22: **35 tests passed**, one existing warning. Actual charges and latest remote CI evidence remain follow-ups. Next: Day 5 evaluation-set persistence.
 
-Implemented: public health, Entra/MSAL sign-in, protected mock completions, a protected Key Vault diagnostic, Managed Identity and vault-scoped RBAC, provider adapters with offline tests, Azure hosting and production telemetry. Evaluation UI, routing strategies, RAG, alerts and automated deployment remain future work. CI is configured; publication is manual. The HTTP completion endpoint deliberately uses MockProvider; the compatible adapter is not exposed for paid calls.
+Implemented: public health, Entra/MSAL sign-in, protected mock completions, a protected Key Vault diagnostic, Managed Identity and vault-scoped RBAC, provider adapters with offline tests, Azure hosting, production telemetry and an email alert lab (now disabled). Evaluation UI, routing strategies, RAG and automated deployment remain future work. CI is configured; publication is manual. The HTTP completion endpoint deliberately uses MockProvider; the compatible adapter is not exposed for paid calls.
 
 ## Start locally
 
@@ -315,7 +315,7 @@ Record the deployment result, browser/telemetry evidence, Git revision and resou
 
 ## Day 4 walkthrough: authentication and Key Vault
 
-Completed below means user-confirmed hosted behavior; local backend tests were independently rerun on 2026-12-22. The alert lab is still pending.
+Completed below means user-confirmed hosted behavior; local backend tests were independently rerun on 2026-12-22. The alert lab was reported complete on 2026-12-24; automatic resolution was not separately confirmed.
 
 ### 1. Register the user-facing applications
 
@@ -396,15 +396,72 @@ After reviewing what-if, the user deployed `routewise-day4-vault-reader`. After 
 
 Backend tests: 35 passed on 2026-12-22, one known warning. Hosted authentication and denied/allowed/anonymous checks are user-confirmed. No new cloud query, frontend build or remote CI inspection was performed for this documentation wrap-up.
 
-Actual charges remain unverified; see [COST-TRACKER](docs/COST-TRACKER.md). Keep ZIPs, environment files, deployment tokens and private learning notes out of Git. Approval covered the vault and scoped identity/role changes, not the next alert resources.
+Actual charges remain unverified; see [COST-TRACKER](docs/COST-TRACKER.md). Keep ZIPs, environment files, deployment tokens and private learning notes out of Git. The alert resources and controlled diagnostic setting change were separately approved on 2026-12-22.
 
-**Day 4 exit task:** cost-review the Azure Monitor alert, configure it, trigger a controlled error, verify the fired alert/notification, and record evidence. Then begin Day 5 evaluation-set persistence. The existing 503 diagnostic result alone does not prove that an alert exists or fired.
+**Day 4 exit status (2026-12-24):** alert email, restored secret access and disabled rule reported by the user. Live evidence was not independently inspected, and automatic resolution remains unverified. Day 5 evaluation-set persistence is next; a disabled rule is not proof that an existing alert resolved.
 
 For vault cleanup only after explicit instruction, use `az keyvault delete --name rw-kv-lv4rubve7ezb4 --resource-group rg-routewise-dev`; purge protection retains deleted data for seven days. Remove the diagnostic flow/its assignments when retiring the lab, and preserve any identity dependencies introduced later. Do not delete the shared resource group to finish this checkpoint.
+
+## Day 4 alert runbook
+
+Files: `infra/bicep/alerts.bicep` and `alerts.bicepparam`. These deploy separately from `main.bicep`, referencing the existing workspace and Application Insights resource. The retained rule is `routewise-day4-vault-alert` (Central India); the action group is `routewise-day4-email` (Global). The current parameter file disables the rule.
+
+1. **Verify telemetry.** Sign in and click Check Key Vault. Open the **Log Analytics workspace** Logs view and run:
+
+```kusto
+AppRequests
+| where TimeGenerated > ago(30m)
+| where Url endswith "/diagnostics/key-vault"
+| project TimeGenerated, Name, ResultCode, Success, _ResourceId
+| order by TimeGenerated desc
+| take 20
+```
+
+Application Insights Logs instead uses `requests`, `timestamp`, `url`, `name`, `resultCode`, `success`, and `operation_Id`. An unresolved AppRequests table can mean the wrong query scope; confirm workspace telemetry before deploying. The alert itself targets the workspace and must use AppRequests.
+
+2. **Load parameters without committing the recipient.** From the repository root:
+
+```powershell
+$routewiseOutputs = az deployment group show --name routewise-day4-vault-reader --resource-group rg-routewise-dev --query properties.outputs --output json | ConvertFrom-Json
+$routewiseApiName = $routewiseOutputs.apiName.value
+$env:ROUTEWISE_ALERT_WORKSPACE = $routewiseOutputs.workspaceName.value
+$env:ROUTEWISE_ALERT_INSIGHTS = $routewiseOutputs.insightsName.value
+$env:ROUTEWISE_ALERT_EMAIL = Read-Host "Enter your notification email"
+```
+
+The parameter file uses `readEnvironmentVariable`; notificationEmail is a secure template parameter, but the recipient remains visible to authorized readers of the action group. Never put credentials in these values.
+
+3. **Preview and deploy when intentionally running the approved lab.** Set `alertEnabled = true` in `alerts.bicepparam` only for the exercise, then run:
+
+```powershell
+az bicep build --file infra/bicep/alerts.bicep --stdout > $null
+az deployment group validate --resource-group rg-routewise-dev --parameters infra/bicep/alerts.bicepparam
+az deployment group what-if --resource-group rg-routewise-dev --parameters infra/bicep/alerts.bicepparam
+az deployment group create --name routewise-day4-alert --resource-group rg-routewise-dev --parameters infra/bicep/alerts.bicepparam --query properties.provisioningState --output tsv
+```
+
+Initial creation adds two resources; repeat deployment updates them. The rule counts diagnostic HTTP 503 rows for this Application Insights resource, evaluates every 15 minutes over a 30-minute window, uses severity 3 and automatic mitigation, and sends email through the action group. The multiline query uses `format(..., insights.id)` with `{0}`: plain triple-quoted `${insights.id}` remained literal text and produced an unused-resource warning. Compilation alone did not catch the logical failure.
+
+4. **Generate and restore a controlled failure.** Capture the original `ROUTEWISE_KEY_VAULT_SECRET_NAME` and confirm it is `day4-demo`. Temporarily set only that setting to `day4-alert-intentionally-missing` using `az webapp config appsettings set --output none`. After the API restarts, click the authenticated diagnostic once and record `secret_missing` / HTTP 503. Restore `day4-demo` immediately, using a PowerShell `finally` block, and confirm the diagnostic returns `ok`. Do not delete a secret or revoke the working role. Setting changes can restart the API.
+
+5. **Inspect the result.** Confirm the 503 in workspace logs, a Fired alert for this rule, and its fired-alert email (not merely an action-group welcome/test message). Allow evaluation and ingestion delays. A successful later request does not immediately clear the 30-minute lookback. Automatic resolution requires subsequent healthy evaluations; changing the user response to Closed or disabling the rule does not prove resolution. User reports email delivery and restored reads; automatic resolution was not separately confirmed.
+
+6. **Disable the lab rule in source and Azure.** Set `alertEnabled = false` in `alerts.bicepparam`, rerun the deployment command above, and verify:
+
+```powershell
+az resource show --resource-group rg-routewise-dev --resource-type Microsoft.Insights/scheduledQueryRules --name routewise-day4-vault-alert --api-version 2023-12-01 --query properties.enabled --output tsv
+Remove-Item Env:\ROUTEWISE_ALERT_EMAIL -ErrorAction SilentlyContinue
+Remove-Item Env:\ROUTEWISE_ALERT_WORKSPACE -ErrorAction SilentlyContinue
+Remove-Item Env:\ROUTEWISE_ALERT_INSIGHTS -ErrorAction SilentlyContinue
+```
+
+Expected enabled value: false. The user reports the rule disabled; source was independently inspected with false on 2026-12-24. Rule/action group resources are retained, not deleted. Existing App Service, vault and telemetry remain active; actual costs have not been measured. See COST-TRACKER for dated estimates and exact optional cleanup commands.
 
 ## What to commit
 
 Commit source, tests, Bicep/parameter files, documentation, CI workflow, pyproject.toml, uv.lock and package-lock.json. Generated artifacts/api.zip and artifacts/requirements.txt are reproducible outputs and are excluded by /artifacts/. Also keep .env, .venv, node_modules, dist and docs/local out of Git.
+
+For the Day 4 push, include both new alert files and keep `alerts.bicepparam` set to false. Review `git diff --check` and `git status --short`, then confirm both CI jobs pass after your push. No commit or push is performed by the assistant during documentation updates.
 
 ~~~powershell
 cd D:\RouteWise
@@ -433,5 +490,5 @@ Verify remaining resources and billing afterward. Do not delete the group merely
 
 The user writes application code; Codex supplies follow-alongs and reviews. [AGENTS.md](AGENTS.md) preserves that preference. Invoke workflows such as $feature-implementation or $documentation-and-learning; see [capabilities](docs/CODEX-CAPABILITIES.md).
 
-The [daily learning log](docs/local/DAILY-LEARNING.md) is private and Git-ignored, so its link is available locally but absent from fresh clones until recreated. It records actual symbols, inputs/outputs, errors, exercises and user-reported comfort. Next target: finish the Day 4 Azure Monitor alert exercise before Day 5.
+The [daily learning log](docs/local/DAILY-LEARNING.md) is private and Git-ignored, so its link is available locally but absent from fresh clones until recreated. It records actual symbols, inputs/outputs, errors, exercises and user-reported comfort. Next target: Day 5, create and persist an evaluation question through the protected API and UI; review Azure SQL costs before provisioning.
 

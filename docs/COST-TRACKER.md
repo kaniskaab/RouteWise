@@ -1,5 +1,19 @@
 # Cost tracker
 
+## Day 4 Azure Monitor alert — approved 2026-12-22; completed per user report 2026-12-24
+
+Closeout: user reports receiving the alert email, restoring successful secret reads and disabling the rule. Source independently confirms alertEnabled=false. Cloud enabled state, email type/content and automatic resolution were not independently inspected; automatic resolution remains unverified. Rule and action group are retained, not deleted. The prices below are dated estimates; no billing query or zero-cost claim is made. Existing telemetry/vault usage continues.
+
+- Scope: existing resource group/workspace; one Central India scheduled-query rule `routewise-day4-vault-alert` and one Global email action group `routewise-day4-email`, notifying only an address selected by the user. No SMS, webhook, automated remediation or dimension splitting.
+- Query target: AppRequests for the existing RouteWise Application Insights resource and POST /diagnostics/key-vault with ResultCode 503. Count > 0, one evaluation required, 15-minute frequency, 30-minute lookback, severity 3, stateful/auto-resolving. A query/telemetry check precedes deployment.
+- Controlled trigger: temporarily change only ROUTEWISE_KEY_VAULT_SECRET_NAME to an intentionally absent test name, click the authenticated diagnostic once, confirm secret_missing/HTTP 503, and immediately restore day4-demo. No secret deletion, role revocation or real-provider call. App setting changes can restart the API.
+- Azure Retail Prices API checked 2026-12-22, Central India: Alerts System Log Monitored at 15 Minute Frequency = USD 0.50 per month. Email meters include a free tier and USD 0.00002 per message beyond it; do not assume unused allowance. Estimate one rule at USD 0.50/month plus a few notifications and existing telemetry ingestion/retention; taxes, conversion and actual subscription billing are not verified. No new secret storage or private networking charges. This is not a hard spending cap.
+- Keep enabled only for the lab, then disable in source and deployment after recording fired alert/email and resolution evidence. Disabled state must persist in Bicep to avoid re-enabling accidentally.
+- Scoped optional cleanup, only if later requested: `az resource delete --resource-group rg-routewise-dev --resource-type Microsoft.Insights/scheduledQueryRules --name routewise-day4-vault-alert --api-version 2023-12-01`; then delete only the lab action group using `az monitor action-group delete --resource-group rg-routewise-dev --name routewise-day4-email`. Remove matching IaC declarations when retiring them. Do not delete shared monitoring resources.
+- Approval: explicitly granted by the user on 2026-12-22 for the proposed alert rule, email action group and temporary diagnostic setting change. User executed the workflow and reported completion on 2026-12-24. Notification and disabled state are user-reported; automatic resolution remains unverified.
+
+Sources: [Azure Monitor pricing](https://azure.microsoft.com/en-us/pricing/details/monitor/), [Retail Prices API](https://prices.azure.com/api/retail/prices), [Log alert tutorial](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/tutorial-log-alert).
+
 ## Day 4B proposal — approved 2026-12-21; deployment user-confirmed 2026-12-22
 
 Update 2026-12-22: the user confirms the deployed vault/identity flow, denied read before the role grant, successful read afterward and anonymous API rejection. The estimates below remain dated planning estimates, not measured bills. No live billing or cloud inventory was queried for this wrap-up. The Azure Monitor alert remains unprovisioned in this workflow and needs its separate cost review/approval.

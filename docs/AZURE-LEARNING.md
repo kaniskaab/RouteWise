@@ -1,5 +1,16 @@
 # Azure learning and evidence ledger
 
+## 2026-12-24 — Azure Monitor checkpoint complete per user report
+
+- Purpose: detect a failed protected Key Vault diagnostic from AppRequests telemetry and notify the user by email. A workspace-scoped scheduled query supports filtering by API path and result code; a metric alert is an alternative when only a numerical platform signal is needed.
+- Implementation: separate alerts.bicep / alerts.bicepparam, existing workspace/Insights references, 15-minute evaluation, 30-minute window, count > 0, severity 3, stateful automatic mitigation and an email action group. No SMS or automated remediation.
+- Learning corrections: Application Insights uses requests while the workspace uses AppRequests; plain multiline Bicep strings did not interpolate the resource ID, so format() was used.
+- User reports email received, secret access restored and rule disabled. Source confirms false; cloud/email evidence not independently inspected. Automatic resolution remains unverified, distinct from rule disablement or manually closing an alert.
+- The controlled-failure procedure temporarily selected an absent secret name and restored day4-demo; it required no secret deletion or role removal. README records execution and recovery steps.
+- Cost proposal approved 2026-12-22; actual spend unmeasured. Alert/action group retained, rule disabled. Costs and optional scoped cleanup are in COST-TRACKER. User mastery is not inferred from task completion.
+
+Day 4 required service exercises are user-reported complete. Earlier entries below are dated historical snapshots. Next hands-on service is Azure SQL after local persistence and cost approval.
+
 ## 2026-12-22 — Day 4 evidence update
 
 | Concept | Actual application / learning | Evidence and remaining work |
