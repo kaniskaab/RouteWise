@@ -24,22 +24,44 @@ export type CompletionResponse = {
     }>
 }
 
-export type EvaluationQuestion = {
-    id: string
+export type QuestionInput = {
     prompt: string
     expected_answer: string | null
+    rubric: string
+    category: string
+    difficulty: 'easy' | 'medium' | 'hard'
+    split: 'dev' | 'held_out'
+    tags: string[]
+}
+
+export type EvaluationQuestion = QuestionInput & {
+    id: string
+    version: number
+}
+
+export type QuestionPage = {
+    items: EvaluationQuestion[]
+    total: number
+    limit: number
+    offset: number
 }
 
 export async function listQuestions(
     accessToken: string,
-): Promise<EvaluationQuestion[]> {
+    options: { q: string; limit: number; offset: number },
+): Promise<QuestionPage> {
     const baseUrl = import.meta.env.VITE_API_BASE_URL
 
     if (!baseUrl) {
         throw new Error('VITE_API_BASE_URL is not conifgured')
     }
 
-    const response = await fetch(`${baseUrl}/questions?limit=50`, {
+    const params = new URLSearchParams({
+        q: options.q,
+        limit: String(options.limit),
+        offset: String(options.offset),
+    })
+    const response = await fetch(`${baseUrl}/questions?${params}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
         signal: AbortSignal.timeout(10000),
     })
@@ -53,8 +75,7 @@ export async function listQuestions(
 
 export async function createQuestion(
     accessToken: string,
-    prompt: string,
-    expectedAnswer: string,
+    body: QuestionInput,
 ): Promise<EvaluationQuestion> {
     const baseUrl = import.meta.env.VITE_API_BASE_URL
 
@@ -68,10 +89,7 @@ export async function createQuestion(
             Authorization: `Bearer ${accessToken}`,
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-            prompt,
-            expected_answer: expectedAnswer.trim() || null,
-        }),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(10000),
     })
 
@@ -81,6 +99,80 @@ export async function createQuestion(
 
     return response.json()
 
+}
+
+export async function updateQuestion(
+    accessToken: string,
+    id: string,
+    body: QuestionInput,
+    expectedVersion: number,
+): Promise<EvaluationQuestion> {
+    const baseUrl = import.meta.env.VITE_API_BASE_URL
+
+    if (!baseUrl) {
+        throw new Error('VITE_API_BASE_URL is not configured')
+    }
+
+    const response = await fetch(`${baseUrl}/questions/${id}`, {
+        method: 'PUT',
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            ...body,
+            expected_version: expectedVersion,
+        }),
+        signal: AbortSignal.timeout(10000),
+    })
+    if (response.status === 409) {
+        throw new Error(
+            'This question changed elsewhere. Cancel editing, reload, and try again.',
+        )
+    }
+
+    if (response.status === 404) {
+        throw new Error('This question is no longer available.')
+    }
+
+    if (!response.ok) {
+        throw new Error(`Could not update question: HTTP ${response.status}`)
+    }
+
+    return response.json()
+}
+
+export async function archiveQuestion(
+  accessToken: string,
+  id: string,
+  expectedVersion: number,
+): Promise<void> {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL
+
+  if (!baseUrl) {
+    throw new Error('VITE_API_BASE_URL is not configured')
+  }
+
+  const response = await fetch(
+    `${baseUrl}/questions/${id}?expected_version=${expectedVersion}`,
+    {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(10000),
+    },
+  )
+
+  if (response.status === 409) {
+    throw new Error('This question changed elsewhere. Reload before archiving.')
+  }
+
+  if (response.status === 404) {
+    throw new Error('This question is no longer available.')
+  }
+
+  if (!response.ok) {
+    throw new Error(`Could not archive question: HTTP ${response.status}`)
+  }
 }
 
 export async function submitCompletion(
@@ -182,7 +274,7 @@ export async function checkKeyVault(
 
     const allowedStatuses = [
         'ok',
-        'not_confiugured',
+        'not_configured',
         'access_denied',
         'secret_missing',
         'unavailable',

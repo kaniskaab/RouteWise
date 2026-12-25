@@ -21,7 +21,12 @@ def test_question_survives_reopening_database(tmp_path):
             owner_id,
             QuestionCreate(
                 prompt="What is model routing?",
-                expected_answer="Choosing a model from a request.",
+                expected_answer="Choosing a model for a request.",
+                rubric="Mentions choosing a model based on request needs.",
+                category="routing",
+                difficulty="easy",
+                split="held_out",
+                tags=["routing", "fundamentals"],
             ),
         )
     finally:
@@ -36,23 +41,30 @@ def test_question_survives_reopening_database(tmp_path):
             owner_id,
             limit=50,
             offset=0,
-        )
+        ).items
 
         assert [question.id for question in questions] == [created.id]
         assert questions[0].prompt == "What is model routing?"
+        assert questions[0].rubric == (
+            "Mentions choosing a model based on request needs."
+        )
+        assert questions[0].category == "routing"
+        assert questions[0].difficulty == "easy"
+        assert questions[0].split == "held_out"
+        assert questions[0].tags == ["routing", "fundamentals"]
 
         assert repository.list_for_owner(
             tenant_id,
             uuid4(),
             limit=50,
             offset=0,
-        ) == []
+        ).items == []
 
         assert repository.list_for_owner(
             uuid4(),
             owner_id,
             limit=50,
             offset=0,
-        ) == []
+        ).items == []
     finally:
         reopened.close()
