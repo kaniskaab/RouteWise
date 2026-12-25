@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { getHealth } from './api'
 import CompletionPanel from './CompletionPanel'
+import { useMsal } from '@azure/msal-react'
+import EvaluationQuestions from './EvaluationQuestions'
 
 export default function App() {
   const health = useQuery({
@@ -8,6 +10,9 @@ export default function App() {
       queryFn: getHealth,
       retry: false,
   })
+
+  const { accounts } = useMsal()
+  const accountKey = accounts[0]?.homeAccountId ?? 'signed-out'
 
   return (
     <main>
@@ -35,6 +40,7 @@ export default function App() {
         Check again
       </button>
       <CompletionPanel/>
+      <EvaluationQuestions key={accountKey}/>
     </main>
   )
 }

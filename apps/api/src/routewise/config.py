@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     entra_tenant_id: UUID | None = None
     entra_api_client_id: UUID | None = None
     entra_spa_client_id: UUID | None = None
+    database_url: SecretStr | None = None
 
     key_vault_url: HttpUrl | None = None
     key_vault_secret_name: str = Field(
@@ -45,6 +46,8 @@ class Settings(BaseSettings):
                 raise ValueError("Base URL cannot contain a query or fragment")
 
         return self
+
+    @model_validator(mode="after")
     def validate_key_vault(self) -> "Settings":
         url = self.key_vault_url
 

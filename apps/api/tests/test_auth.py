@@ -220,3 +220,13 @@ def test_vault_probe_response(
     assert response.status_code == expected_http
     assert response.json() == {"status": vault_status}
     assert response.headers["cache-control"] == "no-store"
+
+def test_questions_require_authentication(client):
+    assert client.get("/questions").status_code == 401
+
+    response = client.post(
+        "/questions",
+        json={"prompt": "Explain model routing"},
+    )
+
+    assert response.status_code == 401

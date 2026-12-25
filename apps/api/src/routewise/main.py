@@ -1,40 +1,7 @@
-# from typing import Literal
-
-# from fastapi import FastAPI
-# from fastapi.middleware.cors import CORSMiddleware
-# from pydantic import BaseModel
-
-# from routewise.config import Settings
-
-# class HealthResponse(BaseModel):
-#     status: Literal["ok"]
-#     environment: str
-
-# def create_app(settings: Settings | None = None) -> FastAPI:
-#     settings = settings if settings is not None else Settings()
-
-#     app = FastAPI(title="RouteWise API", version="0.1.0")
-
-#     app.add_middleware(
-#         CORSMiddleware,
-#         allow_origins=[settings.web_origin],
-#         allow_methods=["GET"],
-#         allow_headers=[],
-#     )
-
-#     @app.get("/health", response_model=HealthResponse)
-#     def health() -> HealthResponse:
-#         return HealthResponse(
-#             status="ok",
-#             environment=settings.env
-#         )
-
-#     return app
-
-
 import os
 from functools import lru_cache
 from typing import Literal
+from contextlib import asynccontextmanager 
 
 import fastapi
 from azure.monitor.opentelemetry import configure_azure_monitor
@@ -44,6 +11,8 @@ from pydantic import BaseModel
 from routewise.config import Settings
 from routewise.api.completions import build_completion_router
 from routewise.api.diagnostics import build_diagnostics_router
+from routewise.persistence.database import Database
+from routewise.api.questions import build_question_router
 
 
 
@@ -72,9 +41,26 @@ def create_app(
     if settings.env == "production":
         configure_telemetry()
 
+    @asynccontextmanager
+    async def lifespan(app: fastapi.FastAPI):
+        database = (
+            Database(settings.database_url.get_secret_value())
+            if settings.database_url is not None
+            else None
+        )
+
+        app.state.database = database
+
+        try:
+            yield
+        finally:
+            if database is not None:
+                database.close()
+
     app = fastapi.FastAPI(
         title="RouteWise API",
         version="0.1.0",
+        lifespan=lifespan,
     )
 
     app.add_middleware(
@@ -93,4 +79,5 @@ def create_app(
 
     app.include_router(build_completion_router(settings))
     app.include_router(build_diagnostics_router(settings))
+    app.include_router(build_question_router(settings))
     return app
